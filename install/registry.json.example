@@ -3,6 +3,8 @@
   "updater": { "repo": "Hua1Q1nG/dsh-global-updater" },
   "plugins": [
     { "id": "dsh-prompt-self-client", "dir": "profiles/node_modules/dsh-prompt-self-client", "guide": "prompt-self/UPDATE-GUIDE.md", "repo": "Hua1Q1nG/dsh-prompt-self", "tests": "tests/engine.test.mjs" },
-    { "id": "dsh-prompt-dots", "dir": "profiles/node_modules/dsh-prompt-dots", "guide": "prompt-dots/UPDATE-GUIDE.md", "repo": "Hua1Q1nG/dsh-prompt-dots", "tests": "tests/client.test.mjs" }
+    { "id": "dsh-prompt-dots", "dir": "profiles/node_modules/dsh-prompt-dots", "guide": "prompt-dots/UPDATE-GUIDE.md", "repo": "Hua1Q1nG/dsh-prompt-dots", "tests": "tests/client.test.mjs" },
+    { "id": "dsh-token-monitor", "dir": "profiles/node_modules/dsh-token-monitor", "guide": "token-monitor/UPDATE-GUIDE.md", "repo": "Hua1Q1nG/dsh-token-monitor", "tests": "tests/host.test.mjs" },
+    { "id": "dsh-pwsh-patch", "dir": "profiles/node_modules/dsh-pwsh-patch", "guide": "pwsh-patch/UPDATE-GUIDE.md" }
   ]
 }
