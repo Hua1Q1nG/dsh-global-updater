@@ -1,0 +1,4 @@
+# dsh-global-updater bundle patch — wires the updater plugin into the web profile.
+- insert:
+    - id: global-updater
+      name: 'dsh-global-updater'
