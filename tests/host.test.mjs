@@ -203,6 +203,11 @@ test("流水线：自更新优先 + 全插件体检 + 漂移与同步", async ()
     assert.equal(pipeline.getState().pendingSync.length, 0);
     // 同步后漂移消失（repo 已更新为本地内容）
     dotsRepo["cordis.patch.yml"] = PLUGIN_FILES("dsh-prompt-dots")["cordis.patch.yml"];
+    // 回归：连续第二次运行必须真正执行（闭包 running 复位）
+    const again = await pipeline.run("manual");
+    assert.equal(again.error, undefined);
+    assert.ok(again.ranAt >= result.ranAt, "second run must execute (closure reset)");
+    assert.equal(again.plugins.length, 2);
   } finally {
     globalThis.fetch = prevFetch;
   }
