@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
+import { gzipSync } from "node:zlib";
 
 const HOME = join(tmpdir(), "dsh-updater-test-" + Date.now());
 const INSTALL = join(HOME, "install");
@@ -87,6 +88,8 @@ function makeGithubFake(repos, calls) {
     const repo = repos[ownerRepo];
     if (!repo) return { ok: false, status: 404, json: async () => ({}) };
     if (rest.startsWith("/branches/main")) return ok({ commit: { sha: "HEAD" } });
+    if (rest === "/commits/main") return ok({ sha: "HEAD" });
+    if (rest === "/tarball/main") return ok(makeTarGz(repo));
     if (rest.startsWith("/git/commits/HEAD")) return ok({ tree: { sha: "TREE1" } });
     if (rest.startsWith("/git/trees/HEAD")) {
       const tree = Object.entries(repo).map(([path, content]) => ({ path, type: "blob", sha: sha1(content) }));
@@ -112,7 +115,41 @@ function makeGithubFake(repos, calls) {
 }
 
 function ok(body, status = 200) {
-  return { ok: status >= 200 && status < 300, status, json: async () => body, text: async () => typeof body === "string" ? body : JSON.stringify(body) };
+  const bytes = body instanceof Uint8Array ? body : Buffer.from(typeof body === "string" ? body : JSON.stringify(body));
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => JSON.parse(bytes.toString("utf8")),
+    text: async () => bytes.toString("utf8"),
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+  };
+}
+
+// 构造真实可解的 ustar + gzip 包（模拟 /repos/{owner}/{repo}/tarball/main）
+function makeTarGz(repo) {
+  const chunks = [];
+  const top = "repo-main";
+  for (const [path, content] of Object.entries(repo)) {
+    const header = Buffer.alloc(512);
+    header.write(top + "/" + path, 0, 100, "utf8");
+    header.write("0000644", 100, 8, "utf8"); // mode + 末尾 \0
+    header.write("0000000", 108, 8, "utf8"); // uid
+    header.write("0000000", 116, 8, "utf8"); // gid
+    const size = Buffer.byteLength(content, "utf8");
+    header.write(size.toString(8).padStart(11, "0"), 124, 12, "utf8"); // size（八进制）
+    header.write("00000000000", 136, 12, "utf8"); // mtime
+    header.write("        ", 148, 8, "utf8"); // 校验和占位
+    header.write("0", 156, 1, "utf8"); // typeflag: 普通文件
+    header.write("ustar", 257, 6, "utf8"); // magic
+    header.write("00", 263, 2, "utf8"); // version
+    let sum = 0;
+    for (const b of header) sum += b;
+    header.write(sum.toString(8).padStart(6, "0") + "\0 ", 148, 8, "utf8");
+    const body = Buffer.from(content, "utf8");
+    chunks.push(header, body, Buffer.alloc((512 - (body.length % 512)) % 512));
+  }
+  chunks.push(Buffer.alloc(1024)); // 归档结束标记
+  return gzipSync(Buffer.concat(chunks));
 }
 
 test("helpers: 解析启动图谱/补丁/预设", () => {

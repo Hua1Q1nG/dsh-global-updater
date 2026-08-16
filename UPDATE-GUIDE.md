@@ -6,8 +6,8 @@
 
 ## 0. 基线信息
 
-- DSH Desktop：0.1.9（曾验证 0.1.7）；核心依赖 `@deepseek-ai/*`：0.1.0-rc.6；cordis 4.0.1
-- 插件版本：dsh-global-updater 0.1.0
+- DSH Desktop：0.2.0（曾验证 0.1.9 / 0.1.7）；核心依赖 `@deepseek-ai/*`：0.1.0-rc.6；cordis 4.0.1
+- 插件版本：dsh-global-updater 0.1.1
 - GitHub 仓库：https://github.com/Hua1Q1nG/dsh-global-updater（分支 main）
 - 本机 DSH 家目录 `<DSH_HOME>`：`C:\Users\15458\AppData\Roaming\dsh-desktop\harness`
 - 数据目录：`<DSH_HOME>/global-updater/`（registry.json 登记表、state.json 状态、仓库缓存）
@@ -30,7 +30,9 @@
    任一缺失 → 修改本插件代码适配，重跑测试。
 3. **自更新**：下载本仓库到 `<DSH_HOME>/profiles/global-updater-repos/self`，与本地插件目录比对
    `lib/index.js`、`lib/client.js`、`package.json`、`cordis.patch.yml`（行尾归一化）；有差异则覆盖本地
-   （重启应用后生效），并提示用户。
+   （重启应用后生效），并提示用户。仓库下载走 **tarball 路线**（每仓库 2 次 API 调用，配额友好）；per-blob
+   Git Data 路线仅为 tar 不可用时的兜底。若出现所有插件「github 403」，先查匿名配额
+   `GET /rate_limit`（60/小时，一轮 5 仓库必须远低于该值），等待重置或改用 token。
 4. **自测**：`node --test tests/host.test.mjs` 期望 4/4 通过（解析/版本/API 面/漂移、
    流水线端到端含假 GitHub、未来插件自动发现）。
 5. **运行态**：`GET /global-updater/state` 返回 JSON；`POST /global-updater/run` 返回 started；

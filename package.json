@@ -1,6 +1,6 @@
 {
   "name": "dsh-global-updater",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DSH plugin: one-click \"Update all plugins\" button in Settings — auto-discovers every deployed plugin (including future ones), runs per-plugin health checks/tests, detects DSH desktop updates, self-updates this updater first, and syncs GitHub repos.",
   "license": "MIT",
   "type": "module",
