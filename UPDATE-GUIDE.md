@@ -9,7 +9,7 @@
 - DSH Desktop：0.2.0（曾验证 0.1.9 / 0.1.7）；核心依赖 `@deepseek-ai/*`：0.1.0-rc.6；cordis 4.0.1
 - 插件版本：dsh-global-updater 0.1.1
 - GitHub 仓库：https://github.com/Hua1Q1nG/dsh-global-updater（分支 main）
-- 本机 DSH 家目录 `<DSH_HOME>`：`C:\Users\15458\AppData\Roaming\dsh-desktop\harness`
+- 本机 DSH 家目录 `<DSH_HOME>`：`C:\Users\<用户名>\AppData\Roaming\dsh-desktop\harness`
 - 数据目录：`<DSH_HOME>/global-updater/`（registry.json 登记表、state.json 状态、仓库缓存）
 
 ## 1. 检测更新
